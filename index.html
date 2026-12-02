@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>셀프 단열 자재 계산기 | 이보드·아이소핑크·결로방지 페인트 소요량</title>
+  <meta name="description" content="벽 가로·세로 길이만 입력하면 이보드, 아이소핑크, 결로방지 페인트 필요 장수와 폼본드, 우레탄폼, 실리콘 수량 및 예상 자재비를 10초 만에 계산해 주는 무료 셀프 단열 계산기입니다." />
+  <meta name="keywords" content="셀프단열 계산기, 이보드 몇장, 아이소핑크 소요량, 결로방지 페인트 계산기, 이보드 본드, 폼본드 소요량, 베란다 결로 시공" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="셀프 단열 자재 계산기 (이보드·아이소핑크·결로페인트)" />
+  <meta property="og:description" content="벽면 치수만 넣으면 단열재 장수부터 폼본드·실리콘·예상 비용까지 자동 계산!" />
+  <meta property="og:url" content="https://danyeol-calc.vercel.app/" />
+  <style>
+    :root {
+      --primary: #1d4ed8;
+      --primary-dark: #1e40af;
+      --accent: #ea580c;
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --coupang: #e11d48;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 16px 12px 48px;
+    }
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+    header {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #fff;
+      padding: 24px 20px;
+      border-radius: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 12px rgba(30, 58, 138, 0.18);
+    }
+    header .badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.2);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    header h1 {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      letter-spacing: -0.4px;
+    }
+    header p {
+      font-size: 13.5px;
+      opacity: 0.92;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+    .section-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .tab-btn {
+      border: 1.5px solid var(--border);
+      background: #f9fafb;
+      border-radius: 10px;
+      padding: 11px 6px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+    .tab-btn .t-main {
+      display: block;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .tab-btn .t-sub {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .tab-btn.active {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+    .tab-btn.active .t-main { color: var(--primary); }
+
+    .wall-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
+      align-items: end;
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .wall-row:last-child { border-bottom: none; margin-bottom: 4px; padding-bottom: 0; }
+    label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #374151;
+      margin-bottom: 5px;
+    }
+    input[type="number"], select {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 15px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 9px;
+      background: #fff;
+      color: var(--text);
+    }
+    input[type="number"]:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    .btn-del {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: none;
+      border-radius: 8px;
+      padding: 11px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-add-wall {
+      width: 100%;
+      background: #f3f4f6;
+      color: #374151;
+      border: 1px dashed #9ca3af;
+      border-radius: 9px;
+      padding: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .option-row {
+      margin-top: 12px;
+    }
+    .area-preview {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border-radius: 9px;
+      font-size: 13px;
+      color: #334155;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .area-preview strong { color: var(--primary); font-size: 14.5px; }
+
+    .btn-calc {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 15px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 14px;
+      box-shadow: 0 4px 10px rgba(29, 78, 216, 0.25);
+    }
+    .btn-calc:hover { background: var(--primary-dark); }
+
+    #result-section { display: none; }
+    .summary-box {
+      background: #eff6ff;
+      border: 1.5px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      text-align: center;
+    }
+    .summary-item .s-label { font-size: 12px; color: #1e40af; font-weight: 700; }
+    .summary-item .s-val { font-size: 19px; font-weight: 900; color: #1e3a8a; margin-top: 2px; }
+
+    .mat-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+    .mat-item:last-child { border-bottom: none; }
+    .mat-info .m-name { font-size: 14.5px; font-weight: 800; color: var(--text); }
+    .mat-info .m-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .mat-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .mat-qty {
+      display: block;
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--primary);
+      margin-bottom: 5px;
+    }
+    .btn-buy {
+      display: inline-block;
+      background: var(--coupang);
+      color: #fff;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 7px;
+    }
+    .btn-buy:hover { opacity: 0.9; }
+
+    .tool-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .tool-tag {
+      display: inline-block;
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      color: #9a3412;
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: 8px;
+    }
+
+    .banner-box {
+      background: #fafafa;
+      border: 1px dashed #d1d5db;
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .disclosure {
+      font-size: 11.5px;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    .guide h2 {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      color: #1f2937;
+    }
+    .guide h3 {
+      font-size: 14px;
+      font-weight: 800;
+      margin: 12px 0 5px;
+      color: #1d4ed8;
+    }
+    .guide p, .guide li {
+      font-size: 13.5px;
+      color: #4b5563;
+      margin-bottom: 5px;
+    }
+    .guide ul { padding-left: 18px; }
+
+    .hub-box {
+      background: #1f2937;
+      color: #fff;
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-top: 16px;
+    }
+    .hub-box .hub-title { font-size: 14px; font-weight: 800; margin-bottom: 10px; color: #f9fafb; }
+    .hub-link {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      text-decoration: none;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+    .hub-link:hover { background: rgba(255,255,255,0.18); }
+
+    @media (max-width: 460px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      header h1 { font-size: 19px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span class="badge">겨울 결로·곰팡이 셀프 시공 필수</span>
+      <h1>셀프 단열 자재 소요량 계산기</h1>
+      <p>이보드 · 아이소핑크 · 결로방지 페인트 필요 수량과 부자재를 한 번에 계산합니다.</p>
+    </header>
+
+    <!-- 1. 자재 선택 -->
+    <div class="card">
+      <div class="section-title">1. 시공할 단열 자재 선택</div>
+      <div class="tabs">
+        <button type="button" class="tab-btn active" onclick="setMode('eboard', this)">
+          <span class="t-main">이보드</span>
+          <span class="t-sub">900×2400mm</span>
+        </button>
+        <button type="button" class="tab-btn" onclick="setMode('isopink', this)">
+          <span class="t-main">아이소핑크</span>
+          <span class="t-sub">900×1800mm</span>
+        </button>
+        <button type="button" class="tab-btn" onclick="setMode('paint', this)">
+          <span class="t-main">결로 페인트</span>
+          <span class="t-sub">단열/탄성 2회</span>
+        </button>
+      </div>
+
+      <!-- 옵션 (모드별) -->
+      <div class="grid-2" id="opt-eboard">
+        <div>
+          <label for="eboard-thick">이보드 두께</label>
+          <select id="eboard-thick">
+            <option value="13">13T (가벼운 결로·좁은 공간)</option>
+            <option value="23" selected>23T (일반 결로·표준 권장)</option>
+            <option value="33">33T (심한 결로·외벽 단열)</option>
+          </select>
+        </div>
+        <div>
+          <label for="eboard-glue">접착제 방식</label>
+          <select id="eboard-glue">
+            <option value="bond" selected>이보드 전용본드 (4kg 통)</option>
+            <option value="foambond">우레탄 폼본드 (750ml 캔)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="option-row" id="opt-isopink" style="display:none;">
+        <label for="iso-thick">아이소핑크 두께</label>
+        <select id="iso-thick">
+          <option value="30">30T (내부 보조 단열)</option>
+          <option value="50" selected>50T (외벽 셀프 단열 권장)</option>
+          <option value="100">100T (고단열·베란다/천장)</option>
+        </select>
+      </div>
+
+      <div class="option-row" id="opt-paint" style="display:none;">
+        <label for="paint-coats">도장 횟수</label>
+        <select id="paint-coats">
+          <option value="2" selected>2회 도장 (표준 권장)</option>
+          <option value="3">3회 도장 (결로 심한 벽면)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- 2. 벽면 치수 입력 -->
+    <div class="card">
+      <div class="section-title">
+        <span>2. 시공할 벽면 치수 입력 (단위: m)</span>
+      </div>
+      <div id="wall-list">
+        <div class="wall-row">
+          <div>
+            <label>벽 가로 길이 (m)</label>
+            <input type="number" class="w-input" step="0.1" min="0" value="3.6" placeholder="예: 3.6" oninput="updatePreview()" />
+          </div>
+          <div>
+            <label>벽 세로 높이 (m)</label>
+            <input type="number" class="h-input" step="0.1" min="0" value="2.3" placeholder="예: 2.3" oninput="updatePreview()" />
+          </div>
+          <button type="button" class="btn-del" onclick="removeWall(this)">삭제</button>
+        </div>
+      </div>
+      <button type="button" class="btn-add-wall" onclick="addWall()">+ 벽면 추가 (베란다·옆벽 합산)</button>
+
+      <div class="grid-2">
+        <div>
+          <label for="exclude-area">창문·문 제외 면적 (㎡, 선택)</label>
+          <input type="number" id="exclude-area" step="0.1" min="0" value="0" placeholder="예: 1.5" oninput="updatePreview()" />
+        </div>
+        <div>
+          <label for="loss-rate">여유분 (재단 로스율)</label>
+          <select id="loss-rate" onchange="updatePreview()">
+            <option value="0">0% (딱 맞게 계산)</option>
+            <option value="10" selected>10% (일반 권장)</option>
+            <option value="15">15% (창문·모서리 많음)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="area-preview">
+        <span>예상 시공 면적 (로스 포함)</span>
+        <strong id="preview-text">9.11 ㎡ (약 2.8평)</strong>
+      </div>
+
+      <button type="button" class="btn-calc" onclick="calculate()">필요 자재 · 예상 비용 계산하기</button>
+    </div>
+
+    <!-- 3. 계산 결과 -->
+    <div id="result-section">
+      <div class="card">
+        <div class="section-title">계산 결과 (필요 자재 목록)</div>
+        <div class="summary-box">
+          <div class="summary-item">
+            <div class="s-label">총 계산 면적</div>
+            <div class="s-val" id="res-area">-</div>
+          </div>
+          <div class="summary-item">
+            <div class="s-label">예상 자재비 (참고)</div>
+            <div class="s-val" id="res-cost">-</div>
+          </div>
+        </div>
+        <div id="mat-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">함께 챙기면 좋은 필수 시공 공구</div>
+        <div class="tool-tags" id="tool-list"></div>
+      </div>
+    </div>
+
+    <!-- 쿠팡 다이나믹 배너 영역 -->
+    <div class="banner-box">
+      <!-- ▼ 아래 주석을 지우고 쿠팡 파트너스 다이나믹 배너 iframe 코드를 그대로 붙여넣으세요 ▼ -->
+      <div style="font-size:13px; color:#6b7280; padding:12px 0;">
+        [쿠팡 파트너스 다이나믹 배너 삽입 위치]
+      </div>
+      <!-- ▲ 여기까지 ▲ -->
+      <p class="disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+    </div>
+
+    <!-- SEO 정보 가이드 -->
+    <div class="card guide">
+      <h2>셀프 단열 시공 전 꼭 알아둘 핵심 팁</h2>
+      <h3>1. 이보드 vs 아이소핑크, 무엇을 고를까?</h3>
+      <p><strong>이보드</strong>는 단열재 표면에 PP 보드가 붙어 있어 시공 후 바로 도배나 페인트 마감이 가능하며, 좁은 방이나 베란다 결로 방지에 가장 간편합니다. <strong>아이소핑크</strong>는 가성비와 단열 성능이 뛰어나지만, 표면 마감을 위해 석고보드를 추가로 붙이거나 탄성코트 작업이 필요합니다.</p>
+
+      <h3>2. 시공 전 곰팡이 제거와 건조가 80%</h3>
+      <p>벽에 곰팡이와 습기가 남은 상태로 단열재를 덮으면 안에서 곰팡이가 계속 번식하고 접착제가 떨어집니다. 반드시 곰팡이 제거제로 닦아내고 선풍기·제습기로 벽을 바짝 말린 뒤 시공하세요.</p>
+
+      <h3>3. 틈새 마감(기밀 작업)이 결로를 막는다</h3>
+      <p>단열재와 벽 사이, 판과 판 사이의 미세한 틈으로 찬 공기가 들어가면 그 자리에 결로가 다시 생깁니다. 재단 후 생긴 틈은 <strong>우레탄폼</strong>으로 채우고, 테두리는 <strong>바이오 실리콘</strong>으로 빈틈없이 막아주는 것이 핵심입니다.</p>
+      <ul>
+        <li>이보드 1장 규격: 900×2400mm (2.16㎡ / 약 0.65평)</li>
+        <li>아이소핑크 1장 규격: 900×1800mm (1.62㎡ / 약 0.49평)</li>
+        <li>창문·콘센트·배관 주변 재단이 많다면 여유분을 15%로 잡으세요.</li>
+      </ul>
+    </div>
+
+    <!-- 다른 무료 계산기 상호 연결 -->
+    <div class="hub-box">
+      <div class="hub-title">다른 무료 집수리·시공 계산기</div>
+      <a class="hub-link" href="https://bangsu-calc.vercel.app/" target="_blank" rel="noopener noreferrer">
+        <span>옥상 우레탄 방수 · 외벽 페인트 자재 계산기</span>
+        <span>바로가기 →</span>
+      </a>
+    </div>
+  </div>
+
+  <script>
+    // ▼ 여기에 쿠팡 파트너스에서 발급받은 본인 단축 링크(link.coupang.com/...)를 채워 넣으세요 ▼
+    const COUPANG_LINKS = {
+      eboard: "https://www.coupang.com/np/search?q=%EC%9D%B4%EB%B3%B4%EB%93%9C+23T",
+      eboardBond: "https://www.coupang.com/np/search?q=%EC%9D%B4%EB%B3%B4%EB%93%9C+%EC%A0%84%EC%9A%A9+%EB%B3%B8%EB%93%9C+4kg",
+      isopink: "https://www.coupang.com/np/search?q=%EC%95%84%EC%9D%B4%EC%86%8C%ED%95%91%ED%81%AC+50T",
+      foamBond: "https://www.coupang.com/np/search?q=%EC%9A%B0%EB%A0%88%ED%83%84+%ED%8F%BC%EB%B3%B8%EB%93%9C",
+      urethaneFoam: "https://www.coupang.com/np/search?q=%EC%9A%B0%EB%A0%88%ED%83%84%ED%8F%BC+%EC%B6%A9%EC%A7%84%EC%9A%A9",
+      silicone: "https://www.coupang.com/np/search?q=%EB%B0%94%EC%9D%B4%EC%98%A4+%EC%8B%A4%EB%A6%AC%EC%BD%98",
+      jointTape: "https://www.coupang.com/np/search?q=%EB%8B%A8%EC%97%B4%EC%9E%AC+%EC%A1%B0%EC%9D%B8%ED%8A%B8+%ED%85%8C%EC%9D%B4%ED%94%84",
+      condensationPaint: "https://www.coupang.com/np/search?q=%EA%B2%B0%EB%A1%9C%EB%B0%A9%EC%A7%80+%EB%8B%A8%EC%97%B4%ED%8E%98%EC%9D%B8%ED%8A%B8+4L",
+      binder: "https://www.coupang.com/np/search?q=%EC%88%98%EC%84%B1+%EB%B0%94%EC%9D%B8%EB%8D%94+%ED%94%84%EB%9D%BC%EC%9D%B4%EB%A8%B8+4L",
+      moldRemover: "https://www.coupang.com/np/search?q=%EB%B2%BD%EC%A7%80+%EA%B3%B0%ED%8C%A1%EC%9D%B4+%EC%A0%9C%EA%B1%B0%EC%A0%9C",
+      foamGun: "https://www.coupang.com/np/search?q=%EC%9A%B0%EB%A0%88%ED%83%84+%ED%8F%BC%EA%B1%B4+%ED%81%B4%EB%A6%AC%EB%84%88",
+      siliconeGun: "https://www.coupang.com/np/search?q=%EC%8B%A4%EB%A6%AC%EC%BD%98%EA%B1%B4+%ED%97%A4%EB%9D%BC",
+      cutter: "https://www.coupang.com/np/search?q=%EB%8B%A8%EC%97%B4%EC%9E%AC+%EC%9E%AC%EB%8B%A8+%EC%BB%A4%ED%84%B0%EC%B9%BC",
+      paintSet: "https://www.coupang.com/np/search?q=%ED%8E%98%EC%9D%B8%ED%8A%B8+%EB%A1%A4%EB%9F%AC+%EB%B6%93+%EB%A7%88%EC%8A%A4%ED%82%B9%ED%85%8C%EC%9D%B4%ED%94%84+%EC%84%B8%ED%8A%B8"
+    };
+
+    let currentMode = "eboard";
+
+    function setMode(mode, btn) {
+      currentMode = mode;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("opt-eboard").style.display = mode === "eboard" ? "grid" : "none";
+      document.getElementById("opt-isopink").style.display = mode === "isopink" ? "block" : "none";
+      document.getElementById("opt-paint").style.display = mode === "paint" ? "block" : "none";
+      document.getElementById("result-section").style.display = "none";
+    }
+
+    function addWall() {
+      const list = document.getElementById("wall-list");
+      const row = document.createElement("div");
+      row.className = "wall-row";
+      row.innerHTML = `
+        <div>
+          <label>벽 가로 길이 (m)</label>
+          <input type="number" class="w-input" step="0.1" min="0" value="" placeholder="예: 2.5" oninput="updatePreview()" />
+        </div>
+        <div>
+          <label>벽 세로 높이 (m)</label>
+          <input type="number" class="h-input" step="0.1" min="0" value="2.3" placeholder="예: 2.3" oninput="updatePreview()" />
+        </div>
+        <button type="button" class="btn-del" onclick="removeWall(this)">삭제</button>
+      `;
+      list.appendChild(row);
+    }
+
+    function removeWall(btn) {
+      const rows = document.querySelectorAll(".wall-row");
+      if (rows.length <= 1) {
+        alert("최소 1개 벽면은 있어야 합니다.");
+        return;
+      }
+      btn.parentElement.remove();
+      updatePreview();
+    }
+
+    function getTotalArea() {
+      let rawArea = 0;
+      document.querySelectorAll(".wall-row").forEach(row => {
+        const w = parseFloat(row.querySelector(".w-input").value) || 0;
+        const h = parseFloat(row.querySelector(".h-input").value) || 0;
+        rawArea += w * h;
+      });
+      const exclude = parseFloat(document.getElementById("exclude-area").value) || 0;
+      const loss = parseFloat(document.getElementById("loss-rate").value) || 0;
+      const net = Math.max(0, rawArea - exclude);
+      return net * (1 + loss / 100);
+    }
+
+    function updatePreview() {
+      const total = getTotalArea();
+      const pyeong = (total / 3.3058).toFixed(1);
+      document.getElementById("preview-text").textContent = `${total.toFixed(2)} ㎡ (약 ${pyeong}평)`;
+    }
+
+    function calculate() {
+      const totalArea = getTotalArea();
+      if (totalArea <= 0) {
+        alert("벽 가로와 세로 길이를 0보다 크게 입력해 주세요.");
+        return;
+      }
+
+      const pyeong = (totalArea / 3.3058).toFixed(1);
+      let items = [];
+      let tools = [];
+      let estCost = 0;
+
+      if (currentMode === "eboard") {
+        const thick = document.getElementById("eboard-thick").value;
+        const glueType = document.getElementById("eboard-glue").value;
+        const boardArea = 0.9 * 2.4; // 2.16㎡
+        const boards = Math.ceil(totalArea / boardArea);
+        const unitPrice = thick === "13" ? 19000 : (thick === "23" ? 26000 : 34000);
+        estCost += boards * unitPrice;
+
+        items.push({
+          name: `이보드 ${thick}T (900×2400mm)`,
+          desc: `1장당 2.16㎡ 시공 기준`,
+          qty: `${boards}장`,
+          link: COUPANG_LINKS.eboard
+        });
+
+        if (glueType === "bond") {
+          const bondQty = Math.max(1, Math.ceil(boards / 3));
+          estCost += bondQty * 16000;
+          items.push({
+            name: "이보드 전용 수성본드 (4kg)",
+            desc: "1통당 이보드 약 3장 부착 기준",
+            qty: `${bondQty}통`,
+            link: COUPANG_LINKS.eboardBond
+          });
+        } else {
+          const fbQty = Math.max(1, Math.ceil(boards / 2.2));
+          estCost += fbQty * 9000;
+          items.push({
+            name: "우레탄 폼본드 (접착용 750ml)",
+            desc: "1캔당 이보드 약 2~2.5장 부착 기준",
+            qty: `${fbQty}캔`,
+            link: COUPANG_LINKS.foamBond
+          });
+        }
+
+        const uFoam = Math.max(1, Math.ceil(boards / 4));
+        const silicone = Math.max(2, Math.ceil(boards / 2.5));
+        const tape = Math.max(1, Math.ceil(boards / 8));
+        estCost += uFoam * 6500 + silicone * 4500 + tape * 5000;
+
+        items.push(
+          { name: "우레탄폼 (틈새 충진용 750ml)", desc: "모서리·재단 틈새 단열 충진", qty: `${uFoam}캔`, link: COUPANG_LINKS.urethaneFoam },
+          { name: "바이오 실리콘 (항균 300ml)", desc: "테두리·이음매 결로 방지 마감", qty: `${silicone}개`, link: COUPANG_LINKS.silicone },
+          { name: "조인트 테이프 (이음매용)", desc: "도배·페인트 마감 전 이음매 보강", qty: `${tape}롤`, link: COUPANG_LINKS.jointTape }
+        );
+
+        tools = [
+          { name: "곰팡이 제거제", link: COUPANG_LINKS.moldRemover },
+          { name: "단열재 커터칼", link: COUPANG_LINKS.cutter },
+          { name: "실리콘건 · 헤라", link: COUPANG_LINKS.siliconeGun },
+          ...(glueType === "foambond" ? [{ name: "우레탄 폼건", link: COUPANG_LINKS.foamGun }] : [])
+        ];
+
+      } else if (currentMode === "isopink") {
+        const thick = document.getElementById("iso-thick").value;
+        const boardArea = 0.9 * 1.8; // 1.62㎡
+        const boards = Math.ceil(totalArea / boardArea);
+        const unitPrice = thick === "30" ? 8500 : (thick === "50" ? 13000 : 25000);
+        estCost += boards * unitPrice;
+
+        const fbQty = Math.max(1, Math.ceil(boards / 3));
+        const uFoam = Math.max(1, Math.ceil(boards / 4));
+        const silicone = Math.max(1, Math.ceil(boards / 3));
+        estCost += fbQty * 9000 + uFoam * 6500 + silicone * 4500;
+
+        items.push(
+          { name: `아이소핑크 ${thick}T (900×1800mm)`, desc: "1장당 1.62㎡ 시공 기준 (특호 권장)", qty: `${boards}장`, link: COUPANG_LINKS.isopink },
+          { name: "우레탄 폼본드 (접착용 750ml)", desc: "1캔당 약 3장 부착 (전용 폼건 필요)", qty: `${fbQty}캔`, link: COUPANG_LINKS.foamBond },
+          { name: "우레탄폼 (틈새 충진용 750ml)", desc: "판 사이 틈새 기밀 충진", qty: `${uFoam}캔`, link: COUPANG_LINKS.urethaneFoam },
+          { name: "바이오 실리콘 (300ml)", desc: "테두리 모서리 마감", qty: `${silicone}개`, link: COUPANG_LINKS.silicone }
+        );
+
+        tools = [
+          { name: "우레탄 폼건 · 클리너", link: COUPANG_LINKS.foamGun },
+          { name: "곰팡이 제거제", link: COUPANG_LINKS.moldRemover },
+          { name: "단열재 커터칼", link: COUPANG_LINKS.cutter },
+          { name: "실리콘건 · 헤라", link: COUPANG_LINKS.siliconeGun }
+        ];
+
+      } else {
+        const coats = parseInt(document.getElementById("paint-coats").value, 10);
+        // 4L 1통당 1회 약 26㎡ -> 2회 약 13㎡, 3회 약 8.6㎡
+        const areaPer4L = 26 / coats;
+        const paintQty = Math.max(1, Math.ceil(totalArea / areaPer4L));
+        const binderQty = Math.max(1, Math.ceil(totalArea / 25));
+        const moldQty = Math.max(1, Math.ceil(totalArea / 15));
+        estCost += paintQty * 38000 + binderQty * 16000 + moldQty * 10000;
+
+        items.push(
+          { name: `결로방지 단열페인트 (4L)`, desc: `${coats}회 도장 기준 (1통당 약 ${areaPer4L.toFixed(0)}㎡)`, qty: `${paintQty}통`, link: COUPANG_LINKS.condensationPaint },
+          { name: "수성 바인더 · 프라이머 (4L)", desc: "도막 들뜸 방지 하도 1회 도장", qty: `${binderQty}통`, link: COUPANG_LINKS.binder },
+          { name: "곰팡이 제거제 (스프레이/젤)", desc: "시공 전 벽면 곰팡이 완전 제거", qty: `${moldQty}개`, link: COUPANG_LINKS.moldRemover }
+        );
+
+        tools = [
+          { name: "롤러·붓·마스킹테이프 세트", link: COUPANG_LINKS.paintSet },
+          { name: "바이오 실리콘", link: COUPANG_LINKS.silicone }
+        ];
+      }
+
+      document.getElementById("res-area").textContent = `${totalArea.toFixed(1)}㎡ (${pyeong}평)`;
+      document.getElementById("res-cost").textContent = `약 ${Math.round(estCost / 10000)}만 원`;
+
+      document.getElementById("mat-list").innerHTML = items.map(item => `
+        <div class="mat-item">
+          <div class="mat-info">
+            <div class="m-name">${item.name}</div>
+            <div class="m-desc">${item.desc}</div>
+          </div>
+          <div class="mat-right">
+            <span class="mat-qty">${item.qty}</span>
+            <a class="btn-buy" href="${item.link}" target="_blank" rel="noopener noreferrer">쿠팡 최저가</a>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("tool-list").innerHTML = tools.map(t => `
+        <a class="tool-tag" href="${t.link}" target="_blank" rel="noopener noreferrer">${t.name} 보기 →</a>
+      `).join("");
+
+      const resEl = document.getElementById("result-section");
+      resEl.style.display = "block";
+      resEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    updatePreview();
+  </script>
+</body>
+</html>
